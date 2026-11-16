@@ -1,0 +1,31 @@
+name: Build Xperia Ghostlock
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Android NDK (r25c)
+      run: |
+        wget -q https://dl.google.com/android/repository/android-ndk-r25c-linux.zip
+        unzip -q android-ndk-r25c-linux.zip
+        echo "NDK_ROOT=$PWD/android-ndk-r25c" >> $GITHUB_ENV
+
+    - name: Build Exploit (honor_x9a)
+      run: |
+        cd exploit
+        make PROJECT=honor_x9a API=33 NDK_ROOT=$NDK_ROOT bin
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ghostlock-xperia-binary
+        path: exploit/build/honor_x9a/bin/exploit
+        if-no-files-found: error
